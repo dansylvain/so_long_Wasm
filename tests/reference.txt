@@ -1,0 +1,20 @@
+maps/map1.be | refusée | ok
+maps/map1.ber | acceptée | ok
+maps/map2.ber | acceptée | ok
+maps/map3.ber | refusée | ok
+maps/map4.ber | acceptée | ok
+carte minimale | acceptée | ok
+saut de ligne final | refusée | ok
+aucun collectible | acceptée | ok
+aucune sortie | refusée | ok
+aucun joueur | refusée | ok
+deux joueurs | refusée | ok
+deux sorties | refusée | ok
+caractère inconnu | refusée | ok
+non rectangulaire | refusée | ok
+mur ouvert | refusée | ok
+collectible inaccessible | refusée | ok
+sortie inaccessible | refusée | ok
+collectible derrière la sortie | acceptée | ok
+largeur 100 | acceptée | ok
+largeur 120 | refusée | ok
