@@ -15,7 +15,7 @@
 int	ft_printf(const char *str, ...)
 {
 	int			char_printed;
-	t_func_ptr	func_ptr[8];
+	t_func_ptr	func_ptr[9];
 	va_list		args;
 
 	declare_func_ptr(func_ptr);
@@ -23,7 +23,7 @@ int	ft_printf(const char *str, ...)
 	va_start(args, str);
 	while (*str)
 	{
-		if (*str == '%' && *(str + 1))
+		if (*str == '%' && *(str + 1) && get_index(*(str + 1)) < 9)
 		{
 			char_printed += (func_ptr[get_index(*(str + 1))](args));
 			str++;

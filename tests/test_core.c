@@ -20,7 +20,11 @@ static t_sl_error	load(t_sl_game *game, const char *text, int traps)
 	return (sl_load_map(game, text, traps, 42));
 }
 
-/* Les cas de tests/reference.txt, avec les trois écarts décidés. */
+/*
+** Les cas relevés sur la validation d'origine, avec trois écarts voulus :
+** saut de ligne final accepté, carte sans cristal et carte trop grande
+** refusées.
+*/
 static void	test_validation(void)
 {
 	static t_sl_game	g;

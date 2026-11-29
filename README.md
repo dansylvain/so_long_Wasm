@@ -1,78 +1,123 @@
-# So_Long Project Documentation
-So_Long with Minilibx: Navigate through dynamic environments with immersive gameplay powered by efficient graphics handling.
+# so_long
 
-## Introduction
+A small 2D game in C: collect the safe crystals, avoid the trapped ones, and reach
+the golden exit. It runs natively with MiniLibX and in the browser with
+WebAssembly.
 
-"So_Long" is a simple 2D game project implemented in C using the MinilibX graphical library. The objective of the game is for the player to navigate through a map, collect collectibles, and reach the exit while avoiding obstacles. It serves as an introductory project to graphics programming and game development in the context of personal or team projects.
+**[Play it in your browser](https://dansylvaincom.vercel.app/demos/so-long/)**
 
-The primary goal of the "So_Long" project is to familiarize us with basic game mechanics, graphics rendering, and user input handling in C programming. By completing this project, we gain hands-on experience in implementing game logic, rendering graphics, and managing game states using the MinilibX library.
+## Background
 
-Through "So_Long," we have the opportunity to explore fundamental concepts in game development, such as game loops, collision detection, sprite rendering, and map parsing. Additionally, we can apply our programming skills to create engaging and interactive experiences within the constraints of a simple 2D game environment.
+so_long started as a [42](https://42.fr/) school project, which I wrote with
+MiniLibX: one kind of collectible, then an exit. I had gathered sprites for
+several crystal types and explosions, and planned trapped collectibles, but ran
+out of time.
 
-## Execution
+I later extended the game with AI assistance (Claude Code): the traps, health
+points, random maps, a game core shared by two front ends, and the WebAssembly
+version.
 
-### Cloning the Repository
+## Rules
 
-To run the "So_Long" project, clone the repository containing the project files from GitHub:
+- Collect every safe crystal. The golden exit then appears: step on it to win.
+- There are four crystal types. In each game, one type is trapped (two in hard
+  mode), and you do not know which.
+- Stepping on a trapped crystal costs one of your three health points. The crystal
+  explodes and its type is revealed.
+- Traps are placed so that every safe crystal and the exit can be reached without
+  stepping on one. Very narrow maps may get fewer traps, or none.
 
-```bash
-git clone https://github.com/dansylvain/42_so_long so_long
-```
+## Build
 
-### Compiling the Project
+Developed on Linux (WSL2). On Debian or Ubuntu:
 
-Navigate to the project directory and compile the project using the provided Makefile. Here's how:
-
-```bash
-cd so_long
+```sh
+sudo apt-get install build-essential libx11-dev libxext-dev zlib1g-dev
+git clone https://github.com/dansylvain/so_long_Wasm.git
+cd so_long_Wasm
 make
 ```
 
-This will compile the project and generate an executable file named so_long.
+## Play
 
-## Dependencies
+Run the game from the project folder, since sprites are loaded from `assets/`.
 
-My implementation of the "so_long" project includes all necessary dependencies within the source code, requiring no additional installations.
-
-## System Configurations
-
-Before compiling and running the "So_Long" project, ensure that your system meets the following requirements:
-
-- **X11 and OpenGL Libraries**: The MinilibX library relies on the X11 and OpenGL libraries for graphics rendering. Ensure that these libraries are installed on your system and properly configured. On Linux systems, you may need to install the `libx11-dev` and `libxext-dev` packages to provide the necessary dependencies for MinilibX.
-
-```bash
-```bash
-# Install libx11-dev
-sudo apt-get install libx11-dev
-
-# Install libxext-dev
-sudo apt-get install libxext-dev
+```sh
+./so_long maps/map1.ber               # play a map file
+./so_long --random                    # random 15 x 11 map
+./so_long --random --size 11x9 --hard # smaller map, two trapped types
+./so_long --random --seed 7           # replay a given game
 ```
 
-- **Graphics Hardware Support**: Make sure that your system's graphics hardware supports the features required by MinilibX and OpenGL for graphics rendering. Ensure that the appropriate graphics drivers are installed and up-to-date.
+| Option       | Effect                                                    |
+| ------------ | --------------------------------------------------------- |
+| `--random`   | Generates a map instead of reading a file                 |
+| `--size WxH` | Size of a random map, from 5 to 64 per side, walls included |
+| `--hard`     | Two trapped crystal types instead of one                  |
+| `--seed N`   | Fixes the random draw; the seed is printed at start       |
 
-Once you have verified that your system meets these requirements, you can proceed with compiling and running the "So_Long" project as described in the execution section.
-```bash
-# Check OpenGL support
-glxinfo | grep "OpenGL version"
+| Key        | Action                              |
+| ---------- | ----------------------------------- |
+| Arrow keys | Move; hold to keep moving           |
+| `R`        | Replay the same game                |
+| `N`        | Next game (next seed)               |
+| `Esc`      | Quit                                |
 
-# Check graphics driver information
-lspci -k | grep -A 2 -E "(VGA|3D)"
+The move count is also printed in the terminal. An explosion stops a held move:
+press a key again to continue.
+
+## Map format
+
+A `.ber` file describes a rectangle, one character per cell:
+
+| Character | Cell         |
+| --------- | ------------ |
+| `1`       | Wall         |
+| `0`       | Floor        |
+| `C`       | Crystal      |
+| `E`       | Exit         |
+| `P`       | Player start |
+
+```text
+11111111
+1P0C0C01
+10110101
+1C0000E1
+11111111
 ```
-The first command (glxinfo | grep "OpenGL version") checks for the OpenGL version supported by the system, which is essential for MinilibX. The second command (lspci -k | grep -A 2 -E "(VGA|3D)") lists information about the graphics hardware and associated drivers, allowing users to verify if the appropriate graphics drivers are installed and up-to-date.
 
-## Running the Game
-Once compiled successfully, you can run the game by executing the generated so_long executable:
-```bash
-./so_long maps/map1.ber
+A map is accepted if it is closed by walls, has exactly one `P`, one `E` and at
+least one `C`, every crystal and the exit can be reached, and it is at most 64 by
+64. Otherwise the game prints `Error` and the reason. Crystal types and traps are
+drawn from the seed.
+
+## Code layout
+
+| Path         | Content                                                |
+| ------------ | ------------------------------------------------------ |
+| `core/`      | Rules, map validation, map generation, trap placement  |
+| `src/`       | MiniLibX front end: window, rendering, keyboard        |
+| `tests/`     | Tests of the core                                      |
+| `assets/`    | XPM sprites                                            |
+| `libft/`, `ft_printf/` | My C libraries from earlier 42 projects      |
+| `mlx_linux/` | MiniLibX                                               |
+
+The core has no graphics, no file access and no allocation, so the same code
+serves the native game and the browser. It uses its own random generator: a seed
+gives the same map on both.
+
+## Tests
+
+```sh
+make test
 ```
-Replace **<maps/map1.ber>** with the path to the map file you want to use for the game. The map file must have a **.ber** extension and follow the specified format.
 
-### Controls
-Use the arrow keys (⬅️, ➡️, ⬆️, ⬇️) to move the player character within the game window. Press the **ESC** key to exit the game at any time.
+Builds the core with AddressSanitizer and UndefinedBehaviorSanitizer, then checks
+map validation and game rules, and plays thousands of generated maps to completion
+without stepping on a trap.
 
-**Have fun with so_long!** 🎮
-# so_long_Wasm
-# so_long_Wasm
-# so_long_Wasm
-# so_long_Wasm
+## Web version
+
+The web page compiles a copy of `core/` with Emscripten and draws the game on a
+canvas with TypeScript. Its sources are in the website repository:
+[`wasm/so-long`](https://github.com/dansylvain/dansylvain.com/tree/main/wasm/so-long).
