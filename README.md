@@ -4,7 +4,7 @@ A small 2D game in C: collect the safe crystals, avoid the trapped ones, and rea
 the golden exit. It runs natively with MiniLibX and in the browser with
 WebAssembly.
 
-**[Play it in your browser](https://dansylvaincom.vercel.app/demos/so-long/)**
+**[Play it in your browser](https://dansylvain.com/projects/so-long/)**
 
 ## Background
 
