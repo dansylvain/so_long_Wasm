@@ -119,5 +119,4 @@ without stepping on a trap.
 ## Web version
 
 The web page compiles a copy of `core/` with Emscripten and draws the game on a
-canvas with TypeScript. Its sources are in the website repository:
-[`wasm/so-long`](https://github.com/dansylvain/dansylvain.com/tree/main/wasm/so-long).
+canvas with TypeScript.
